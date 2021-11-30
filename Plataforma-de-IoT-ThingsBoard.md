@@ -63,3 +63,119 @@ Para carregar o ficheiro de uma atualização para o servidor deve-se ir à pág
 Uma vez a atualização de firmware criada pode se ir à página de perfis de dispositivos atribui-la a todos os dispositivos do perfil, ou ir à pagina dos dispositivos e atribuir individualmente a cada um. Para isso basta clicar em cima do dispositivo desejado, clicar no botão, com o símbolo de um lápis, para editar e depois selecionar a atualização desejada no campo referente ao firmware atribuído, como pode ser visto na figura em baixo.
 
 ![](https://github.com/JoaoSaramago/SensorBox-ThingsBoard-SDK/blob/main/wiki/images/ota.png)
+
+
+
+
+# Utilizar a REST API
+Para se interagir, através de uma aplicação, com o servidor ThingsBoard e os seus dispositivos usa-se a REST API. Esta pode ser usada diretamente através de pedidos HTTP ou pode ser usada com recurso a bibliotecas criadas em várias linguagens de programação que abstraem os pedidos HTTP. A opção escolhida neste trabalho foi utilizar a biblioteca em Python por simplificar o código necessário comparando com o uso direto da REST API e por Python ser das linguagens mais usadas pelos alunos do IST. Há que ter em atenção ao se usar a biblioteca pois esta está separada em funcionalidades da versão gratuita e as funcionalidades da versão paga, neste trabalho apenas é usada a versão gratuita denominada por "ce", que significa Community Edition ou "Edição da Comunidade".
+
+## Iniciar sessão
+Depois de a biblioteca Python "tb-rest-client" ter sido instalada no ambiente de desenvolvimento podemos iniciar sessão, como utilizador, da seguinte forma:
+
+```python 
+from tb_rest_client.rest_client_ce import *
+from tb_rest_client.rest import ApiException
+
+base_url = "thingsboard.rnl.tecnico.ulisboa.pt"
+server_url = "https://" + base_url
+
+username = "tenant@thingsboard.org"
+password = "tenant"
+
+with RestClientCE(base_url=server_url) as rest_client:
+    try:
+        rest_client.login(username=username, password=password)
+        print("Inicio de sessao feito com sucesso!")
+        
+        ... # Executar novos pedidos a API aqui
+
+    except ApiException as e:
+        print(e)
+```
+
+Uma vez a sessão iniciada já dispomos do token necessário para nos identificarmos perante a API e assim já a podemos utilizar. 
+
+## Acionar atuadores
+Após se iniciar sessão podemos acionar os atuadores com o seguinte código:
+
+```python
+actuators_deviceID_str = "970a00b0-1d7f-11ec-a892-475609c76ca2"
+actuators_deviceID = DeviceId('DEVICE', actuators_deviceID_str)
+
+request = {
+    "method": "setBuzzer",
+    "params": {
+        "value": True
+    }
+}
+response = rest_client.handle_two_way_device_rpc_request(actuators_deviceID, request)
+```
+
+O ID do dispositivo pode ser obtido através da página do dispositivo. Este deve ser definido como o objeto DeviceID para poder ser usado na biblioteca, este representa a string com o ID e o tipo de entidade em questão, neste caso um dispositivo, mas poderia noutra situação referir-se a um ID de um ativo. Depois de acordo com a documentação dos pedidos RPC formulamos o corpo do pedido a ser enviado, o nome do método RPC e os parâmetros a enviar.
+
+
+## Receber dados de sensores
+Para recebermos os dados dos sensores temos de abrir um WebSocket com o servidor e subscrever aos dispositivos que desejamos. Isto é algo que a biblioteca Python do ThingsBoard não faz e que teremos de fazer manualmente. Para isso instala-se a biblioteca "websocket". O código para subscrever a dados de sensores de dispositivos é o seguinte:
+
+```python
+import json
+import websocket
+import _thread
+import ssl
+from tb_rest_client.rest_client_ce import *
+from tb_rest_client.rest import ApiException
+
+base_url = "thingsboard.rnl.tecnico.ulisboa.pt"
+server_url = "https://" + base_url
+username = "tenant@thingsboard.org"
+password = "tenant"
+
+sensors_deviceID_str = "970a00b0-1d7f-11ec-a892-475609c76ca2"
+
+with RestClientCE(base_url=server_url) as rest_client:
+    def on_message(ws, message):
+        msg = json.loads(message)
+        sensors_data = msg["data"]
+        if not sensors_data:
+            print(message)
+            return
+        if 'light_intensity' in sensors_data:
+            intensity = sensors_data["light_intensity"][0][1]
+            print("Intensidade da Luz:", intensity)
+
+    def on_error(ws, error):
+        print(error)
+
+    def on_close(ws, close_status_code, close_msg):
+        print("### WebSocket fechado ###")
+
+    def on_open(ws):
+        def run(*args):
+            sub_cmd = {
+                "tsSubCmds": [{
+                    "entityType": "DEVICE",
+                    "entityId": sensors_deviceID_str,
+                    "scope": "LATEST_TELEMETRY",
+                    "cmdId": 1
+                }],
+                "historyCmds": [],
+                "attrSubCmds": []
+            }
+            sub_cmd_str = json.dumps(sub_cmd)
+            ws.send(sub_cmd_str)
+            print("Subscrito aos sensores!")
+        _thread.start_new_thread(run, ())
+
+    try:
+        rest_client.login(username=username, password=password)
+        print("Inicio de sessao feito com sucesso!")
+        token = rest_client.configuration.api_key["X-Authorization"]
+        ws_url = "wss://" + base_url + "/api/ws/plugins/telemetry?token=" + token
+        ws = websocket.WebSocketApp(ws_url, on_open=on_open, on_message=on_message, on_error=on_error, on_close=on_close)
+        ws.run_forever(sslopt={"cert_reqs": ssl.CERT_NONE})
+    except ApiException as e:
+        print(e)
+```
+
+Após o inicio de sessão guardamos o token recebido (linha 52) para conseguirmos abrir o WebSocket. Neste código abrimos um WebSocket seguro "wss://" pois o servidor tem certificado TLS, caso contrário seria "ws://". No entanto, devido a um erro durante a verificação de certificado desativamos a verificação, caso contrário a solução seria descarregar o certificado e inseri-lo no código. Uma vez aberto é executada a função `on_open(...)`, onde criamos o comando de subscrição à telemetria do dispositivo desejado e enviamos. Assim sempre que for recebida uma mensagem será executada a função `on_message(...)` onde filtramos e verificamos os dados recebidos. Deve ser tido em consideração o tempo que demora a executar esta função, pois isso impede a receção de novas mensagens atempadamente. Assim é recomendado abrir novas threads para a manipulação dos dados recebidos.
