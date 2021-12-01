@@ -6,3 +6,7 @@
     - [Utilizar a Página de Administração](https://github.com/JoaoSaramago/SensorBox-ThingsBoard-SDK/wiki/Plataforma-de-IoT-ThingsBoard#utilizar-p%C3%A1gina-de-administra%C3%A7%C3%A3o)
     - [Utilizar a REST API](https://github.com/JoaoSaramago/SensorBox-ThingsBoard-SDK/wiki/Plataforma-de-IoT-ThingsBoard#utilizar-a-rest-api)
 - [Biblioteca SensorBox ThingsBoard SDK](https://github.com/JoaoSaramago/SensorBox-ThingsBoard-SDK/wiki/Biblioteca-SensorBox-ThingsBoard-SDK)
+    - [Dependências Externas](https://github.com/JoaoSaramago/SensorBox-ThingsBoard-SDK/wiki/Biblioteca-SensorBox-ThingsBoard-SDK#depend%C3%AAncias-externas)
+    - [Ambiente de Desenvolvimento](https://github.com/JoaoSaramago/SensorBox-ThingsBoard-SDK/wiki/Biblioteca-SensorBox-ThingsBoard-SDK#ambiente-de-desenvolvimento)
+    - [Ligação ao Wi-Fi](https://github.com/JoaoSaramago/SensorBox-ThingsBoard-SDK/wiki/Biblioteca-SensorBox-ThingsBoard-SDK#liga%C3%A7%C3%A3o-ao-wi-fi)
+    - [Como Utilizar](https://github.com/JoaoSaramago/SensorBox-ThingsBoard-SDK/wiki/Biblioteca-SensorBox-ThingsBoard-SDK#como-utilizar)
