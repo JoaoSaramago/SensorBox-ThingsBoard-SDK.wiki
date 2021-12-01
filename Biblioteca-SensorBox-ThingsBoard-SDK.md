@@ -41,7 +41,7 @@ As bibliotecas podem ser instaladas de duas formas, através do gestor de biblio
 
 # Ligação ao Wi-Fi
 Esta biblioteca foi criada num ambiente de desenvolvimento com uma rede Wi-Fi que possui o modo de autenticação WPA2-PSK, a tradicional rede Wi-Fi residencial com uma SSID e uma palavra-passe pré-partilhada. No IST a rede Wi-Fi usada é a Eduroam, cujo o modo de autenticação é o WPA2 Enterprise, este tipo requer que o utilizador tenha um nome de utilizador registado e uma palavra-passe, portanto requer que a biblioteca use outro método de autenticação para se ligar à rede Wi-Fi.
-Apesar de não ter sido possível testar, foi adicionado ao ESP32 a funcionalidade de se conseguir conectar a redes com WPA2 Enterprise, para a implementar foram seguidos os exemplos deste [repositório](https://github.com/martinius96/ESP32-eduroam).
+Apesar de não ter sido possível testar, foi adicionado ao ESP32 a funcionalidade de se conseguir conectar a redes com WPA2 Enterprise, para a implementar foram seguidos os exemplos deste [repositório](https://github.com/martinius96/ESP32-eduroam). (Não está a funcionar a ligação à rede Eduroam, falta adicionar certificado provavelmente)
 
 
 
@@ -49,120 +49,120 @@ Apesar de não ter sido possível testar, foi adicionado ao ESP32 a funcionalida
 # Como utilizar
 Para se utilizar a biblioteca tem de se a incluir no inicio do ficheiro de código:
 
-\begin{lstlisting}[language=Arduino, basicstyle=\linespread{0.9}\ttfamily]
+```c
 #include <SensorBoxTB.h>
-\end{lstlisting}
+```
 
 ## Iniciar e manter comunicações
 O microcontrolador pode se ligar a redes com autenticação WPA2-PSK e WPA2 Enterprise, sendo que a última opção não foi testada por falta de acesso a uma rede deste tipo, como explicado anteriormente.
-Para iniciar a configuração das comunicações deve se definir globalmente o nome da rede Wi-Fi, a password, o servidor do ThingsBoard e o \textit{token} de acesso do dispositivo:
+Para iniciar a configuração das comunicações deve se definir globalmente o nome da rede Wi-Fi, a password, o servidor do ThingsBoard e o token de acesso do dispositivo:
 
-\begin{lstlisting}[language=Arduino, basicstyle=\linespread{0.9}\ttfamily]
+```c
 char* ssid = "your-ssid";
 char* password = "your-password";
 char* thingsboard_server = "thingsboard_ip_or_hostname";
 char* token = "device_token";
-\end{lstlisting}
+```
 
 Para se ligar a uma rede WPA2 Enterprise, como a Eduroam, deve-se ainda definir o nome de utilizador:
 
-\begin{lstlisting}[language=Arduino, basicstyle=\linespread{0.9}\ttfamily]
+```c
 char* username = "your-username";
-\end{lstlisting}
+```
 
 Depois deve ser criado o objeto SensorBox, o termo usado pela biblioteca para definir o dispositivo com sensores e atuadores:
 
-\begin{lstlisting}[language=Arduino, basicstyle=\linespread{0.9}\ttfamily]
+```c
 SensorBox sb(ssid, password, thingsboard_server, token);  // WPA2-PSK 
 // ou
 SensorBox sb(ssid, username, password, thingsboard_server, token);  // WPA2 Enterprise
-\end{lstlisting}
+```
 
-Para inicializar as comunicações, isto é, ligar à rede WiFi e ao servidor do ThingsBoard, usar dentro da função \texttt{setup()} o seguinte:
+Para inicializar as comunicações, isto é, ligar à rede WiFi e ao servidor do ThingsBoard, usar dentro da função `setup()` o seguinte:
 
-\begin{lstlisting}[language=Arduino, basicstyle=\linespread{0.9}\ttfamily]
+```c
 void setup() {
   ...
   sb.initComms();
   ...
 }
-\end{lstlisting}
+```
 
-De modo a manter as comunicações abertas deve ser sempre executado na função \texttt{loop()} o seguinte:
+De modo a manter as comunicações abertas deve ser sempre executado na função `loop()` o seguinte:
 
-\begin{lstlisting}[language=Arduino, basicstyle=\linespread{0.9}\ttfamily]
+```c
 void loop() {
   ...
   sb.loop();
 }
-\end{lstlisting}
+```
 
 
 ## Publicar detalhes do dispositivo
-Podemos publicar os detalhes dos dispositivos como atributos, por exemplo, informações como unidades das medições feitas e versão de \textit{firmware} usado. Devemos definir globalmente uma lista de objetos DeviceDetails, este objeto é criado com duas listas de caracteres a representar a informação que se quer enviar. No seguinte exemplo, primeiro temos o nome do sensor e seguidamente a unidade dos valores que este envia.
+Podemos publicar os detalhes dos dispositivos como atributos, por exemplo, informações como unidades das medições feitas e versão de firmware usado. Devemos definir globalmente uma lista de objetos DeviceDetails, este objeto é criado com duas listas de caracteres a representar a informação que se quer enviar. No seguinte exemplo, primeiro temos o nome do sensor e seguidamente a unidade dos valores que este envia.
 
-\begin{lstlisting}[language=Arduino, basicstyle=\linespread{0.9}\ttfamily]
+```c
 DeviceDetails details[] = {
   { "humidity", "%" },
   { "motion",   "boolean" },
   { "buzzer",   "boolean" },
   ...
 };
-\end{lstlisting}
+```
 
 De forma a enviar estes dados para o servidor deve-se chamar a seguinte função após se inicializar as comunicações:
 
-\begin{lstlisting}[language=Arduino, basicstyle=\linespread{0.9}\ttfamily]
+```c
 sb.sendDeviceDetails(details, COUNT_OF(details));
-\end{lstlisting}
+```
 
 
 ## Publicar dados de sensores
-O envio de dados dos sensores é feito da seguinte forma para variáveis \texttt{float} ou \texttt{int}:
+O envio de dados dos sensores é feito da seguinte forma para variáveis `float` ou `int`:
 
-\begin{lstlisting}[language=Arduino, basicstyle=\linespread{0.9}\ttfamily]
+```c
 sb.sendTelemetryFloat("temperature", temperatureValue);  
 sb.sendTelemetryInt("humidity", humidityValue);
-\end{lstlisting}
+```
 
 Mais tipos de variáveis podem ser enviadas usando os métodos adequados, podem ser consultados na documentação da biblioteca oficial do ThingsBoard.
 
 
 ## Receber comandos para atuadores
-Para receber informações que manipulem atuadores, por exemplo, ligar um \acs{LED}, é preciso estar subscrito a essas mensagens. Para isso o ThingsBoard usa \acs{RPC}, chamada de procedimento remoto, isto é, através da \acs{API} do ThingsBoard é possível executar funções do microcontrolador e receber os resultados remotamente. As funções a serem executadas devem ser criadas da seguinte forma:
+Para receber informações que manipulem atuadores, por exemplo, ligar um LED, é preciso estar subscrito a essas mensagens. Para isso o ThingsBoard usa RPC, chamada de procedimento remoto, isto é, através da API do ThingsBoard é possível executar funções do microcontrolador e receber os resultados remotamente. As funções a serem executadas devem ser criadas da seguinte forma:
 
-\begin{lstlisting}[language=Arduino, basicstyle=\linespread{0.9}\ttfamily]
+```c
 RPC_Response processSetLetIntensity(const RPC_Data &data) {
   // exemplo
   led_intensity = data["value"];
   ...
   return RPC_Response("led_intensity", led_intensity);
 }
-\end{lstlisting}
+```
 
-A variável \texttt{data} contém uma lista com a informação recebida do ThingsBoard, necessária para executar a função, neste caso o valor para a intensidade chama-se \texttt{value} mas poderia ter sido enviado com qualquer outro nome. No final da função devolvemos o resultado desta como se fosse uma variável, neste caso enviamos a variável \texttt{led\_intensity} com o valor recebido para confirmar que a função foi corretamente executada e que foi lido o valor correto.
+A variável \texttt{data} contém uma lista com a informação recebida do ThingsBoard, necessária para executar a função, neste caso o valor para a intensidade chama-se `value` mas poderia ter sido enviado com qualquer outro nome. No final da função devolvemos o resultado desta como se fosse uma variável, neste caso enviamos a variável `led_intensity` com o valor recebido para confirmar que a função foi corretamente executada e que foi lido o valor correto.
 
-Para o dispositivo saber a que \acs{RPC}s deve subscrever cria-se a lista com estes, sendo o primeiro argumento o nome público do processo que é chamado pela \acs{API} e o segundo argumento é a função que é desencadeada por essa chamada:
+Para o dispositivo saber a que RPCs deve subscrever cria-se a lista com estes, sendo o primeiro argumento o nome público do processo que é chamado pela API e o segundo argumento é a função que é desencadeada por essa chamada:
 
-\begin{lstlisting}[language=Arduino, basicstyle=\linespread{0.9}\ttfamily]
+```c
 RPC_Callback callbacks[] = {
   {"setLetIntensity", processSetLetIntensity},
 };
-\end{lstlisting}
+```
 
 Com fim a subscrever aos \acs{RPC}s executa-se o seguinte método após se inicializar as comunicações:
 
-\begin{lstlisting}[language=Arduino, basicstyle=\linespread{0.9}\ttfamily]
+```c
 sb.subscribeActuatorsCmds(callbacks, COUNT_OF(callbacks));
-\end{lstlisting}
+```
 
-Uma vez isto feito, o microcontrolador estará subscrito às mensagens \acs{RPC} e chamará as funções adequadas quando as receber.
+Uma vez isto feito, o microcontrolador estará subscrito às mensagens RPC e chamará as funções adequadas quando as receber.
 
 
 ## Provisionamento de dispositivos
-Para fazer o provisionamento do dispositivo, assumindo que as configurações necessárias do servidor já estão feitas, deve-se inicializar o objeto \texttt{SensorBox} de outra maneira. Deve ser fornecido o nome desejado para o dispositivo, a chave de provisionamento e a palavra secreta de provisionamento. Ambas as últimas já devem ter sido configuradas no servidor.
+Para fazer o provisionamento do dispositivo, assumindo que as configurações necessárias do servidor já estão feitas, deve-se inicializar o objeto `SensorBox` de outra maneira. Deve ser fornecido o nome desejado para o dispositivo, a chave de provisionamento e a palavra secreta de provisionamento. Ambas as últimas já devem ter sido configuradas no servidor.
 
-\begin{lstlisting}[language=Arduino, basicstyle=\linespread{0.9}\ttfamily]
+```c
 char* device_name = "your-device_name";
 char* provision_device_key = "provision-device-key";
 char* provision_device_secret = "provision-device-secret";
@@ -170,29 +170,29 @@ char* provision_device_secret = "provision-device-secret";
 SensorBox sb(ssid, password, thingsboard_server, device_name, provision_device_key, provision_device_secret);  //WPA2-PSK
 // ou
 SensorBox sb(ssid, username, password, thingsboard_server, device_name, provision_device_key, provision_device_secret);  //WPA2 Enterprise
-\end{lstlisting}
+```
 
-Uma vez o provisionamento feito, o token do dispositivo será guardado na \acs{EEPROM}, deste modo das próximas vezes que o microcontrolador for ligado usará logo o \textit{token} em vez de tentar fazer novo provisionamento de um dispositivo que agora já existe. Caso se queira apagar o \textit{token} da \acs{EEPROM} deverá se chamar a seguinte função:
+Uma vez o provisionamento feito, o token do dispositivo será guardado na EEPROM, deste modo das próximas vezes que o microcontrolador for ligado usará logo o token em vez de tentar fazer novo provisionamento de um dispositivo que agora já existe. Caso se queira apagar o token da EEPROM deverá se chamar a seguinte função:
 
-\begin{lstlisting}[language=Arduino, basicstyle=\linespread{0.9}\ttfamily]
+```c
 clearSavedToken();
-\end{lstlisting}
+```
 
-Esta pode ser chamada num ficheiro de código de Arduino vazio, apenas importando a biblioteca SensorBox. Deste modo já se pode fazer um novo provisionamento sem o código tentar utilizar imediatamente o \textit{token} que estava guardado. 
+Esta pode ser chamada num ficheiro de código de Arduino vazio, apenas importando a biblioteca SensorBox. Deste modo já se pode fazer um novo provisionamento sem o código tentar utilizar imediatamente o token que estava guardado. 
 
 
 ## Atualizações Remotas (OTA)
-Para ser possível atualizar remotamente o \textit{firmware} do microcontrolador, ou seja, o código do programa que está a ser executado, é preciso que este subscreva às mensagens que o avisam sobre atualizações existentes. No código do microcontrolador deve estar definido o titulo do \textit{firmware} e a sua versão, por exemplo:
+Para ser possível atualizar remotamente o firmware do microcontrolador, ou seja, o código do programa que está a ser executado, é preciso que este subscreva às mensagens que o avisam sobre atualizações existentes. No código do microcontrolador deve estar definido o titulo do firmware e a sua versão, por exemplo:
 
-\begin{lstlisting}[language=Arduino, basicstyle=\linespread{0.9}\ttfamily]
+```c
 #define CURRENT_FIRMWARE_TITLE    "Indoor Air Sensors FW"
 #define CURRENT_FIRMWARE_VERSION  "1.0.2"
-\end{lstlisting}
+```
 
 Depois das comunicações estarem inicializadas podemos subscrever às mensagens sobre atualizações:
 
-\begin{lstlisting}[language=Arduino, basicstyle=\linespread{0.9}\ttfamily]
+```c
 sb.checkFirmwareUpdates(CURRENT_FIRMWARE_TITLE,CURRENT_FIRMWARE_VERSION);
-\end{lstlisting}
+```
 
-Uma vez isto feito, sempre que o servidor disponibilizar novas atualizações para este dispositivo ele atualizará automaticamente. Há que ter em atenção ao atualizar dispositivos que corram no seu código alguma técnica de provisionamento e assim tenham na \acs{EEPROM} o \textit{token} guardado, este poderá ser apagado durante a atualização, caso isso aconteça, como o dispositivo já existe não se conseguirá provisionar novamente nem obter o seu \textit{token}.
+Uma vez isto feito, sempre que o servidor disponibilizar novas atualizações para este dispositivo ele atualizará automaticamente. Há que ter em atenção ao atualizar dispositivos que corram no seu código alguma técnica de provisionamento e assim tenham na EEPROM o token guardado, este poderá ser apagado durante a atualização, caso isso aconteça, como o dispositivo já existe não se conseguirá provisionar novamente nem obter o seu token.
