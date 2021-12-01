@@ -1,4 +1,4 @@
-# Manual de utilização da plataforma ThingsBoard e da biblioteca SensorBox-ThingsBoard-SDK
+# Manual de utilização do ThingsBoard e da biblioteca SensorBox-ThingsBoard-SDK
 
 Este manual é principalmente direcionado a alunos do Instituto Superior Técnico (IST) que pretendam usar a plataforma de IoT ThingsBoard "Community Edition" em conjunto com a biblioteca aqui criada. Neste é possível encontrar casos de uso do sistema e a sua explicação.
 
