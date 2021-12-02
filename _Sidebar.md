@@ -10,3 +10,4 @@
     - [Ambiente de Desenvolvimento](https://github.com/JoaoSaramago/SensorBox-ThingsBoard-SDK/wiki/Biblioteca-SensorBox-ThingsBoard-SDK#ambiente-de-desenvolvimento)
     - [Ligação ao Wi-Fi](https://github.com/JoaoSaramago/SensorBox-ThingsBoard-SDK/wiki/Biblioteca-SensorBox-ThingsBoard-SDK#liga%C3%A7%C3%A3o-ao-wi-fi)
     - [Como Utilizar](https://github.com/JoaoSaramago/SensorBox-ThingsBoard-SDK/wiki/Biblioteca-SensorBox-ThingsBoard-SDK#como-utilizar)
+- [FAQ](https://github.com/JoaoSaramago/SensorBox-ThingsBoard-SDK/wiki/FAQ)
