@@ -1,0 +1,1 @@
+Aqui pode encontrar questões frequentes e as respostas a estas.
