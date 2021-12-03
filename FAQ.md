@@ -20,3 +20,7 @@ Aqui pode encontrar questões frequentes e as respostas a estas.
 
 - ### Enviei do dispositivo para o ThingsBoard dados de um sensor com o nome errado e queria corrigir. Como faço?
     - Não é possível alterar a telemetria guardada no ThingsBoard, toda a telemetria que for enviada por um dispositivo fica guardada e pode ser visualizada na sua página. Assim o que podes fazer é corrigir o nome do sensor no dispositivo e uma vez que seja enviada nova telemetria aparecerá também o nome correto do sensor no ThingsBoard. Depois para utilizações através da REST API basta ignorar que a telemetria errada alguma vez existiu. Caso contrário a solução seria apagar o dispositivo e o criar novamente, mas isso implica perder toda a telemetria alguma vez enviada por esse dispositivo.
+
+
+- ### Posso usar um computador como dispositivo que envia dados de sensores, por exemplo, um Raspberry Pi? Como faço?
+    - Sim, é possível. Embora esta biblioteca seja para microcontroladores Arduino e similares, o ThingsBoard possui uma [biblioteca](https://thingsboard.io/docs/reference/python-client-sdk/) em Python que usa igualmente a API dos Dispositivos, esta funciona através de MQTT, para comunicar com o servidor.
